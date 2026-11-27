@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HUD Salud</title>
+  <meta name="description" content="HUD de salud y rutina de fuerza en casa de Javier Martos.">
+  <meta name="author" content="Javier Martos">
+  <meta name="theme-color" content="#1A2332">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HUD Salud">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="iconos/icono-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+  <header class="barra-superior">
+    <a href="#/hoy" class="marca" aria-label="HUD Salud, inicio">
+      <img src="iconos/icono.svg" alt="" width="34" height="34">
+      <span>HUD <em>Salud</em></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#/hoy" data-ruta="hoy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span>Hoy</span>
+      </a>
+      <a href="#/rutina" data-ruta="rutina">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/></svg>
+        <span>Rutina</span>
+      </a>
+      <a href="#/recomendador" data-ruta="recomendador">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+        <span>Recomendador</span>
+      </a>
+      <a href="#/salud" data-ruta="salud">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12.5h4l2.5-6 4 11 2.5-5h6"/></svg>
+        <span>Salud</span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="vista" class="contenido" tabindex="-1">
+    <noscript><p class="tarjeta">Esta web necesita JavaScript para funcionar.</p></noscript>
+  </main>
+
+  <div id="descanso" class="descanso" hidden role="timer" aria-live="off">
+    <div class="descanso-barra"><span id="descanso-barra"></span></div>
+    <span class="descanso-etiqueta">Descanso</span>
+    <span id="descanso-tiempo" class="descanso-tiempo">1:30</span>
+    <button type="button" id="descanso-mas" class="boton boton-claro">+15 s</button>
+    <button type="button" id="descanso-saltar" class="boton boton-claro">Saltar</button>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <footer class="pie">HUD Salud · Javier Martos · Proyecto personal. No sustituye el consejo médico.</footer>
+</body>
+</html>

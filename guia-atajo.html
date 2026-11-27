@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo conectar Apple Salud con tu HUD — guía fácil</title>
+<style>
+  :root {
+    --tinta: #1A2332;
+    --arena: #F4EDE3;
+    --papel: #FFFBF6;
+    --terracota: #C45C26;
+    --terracota-oscura: #9A3F14;
+    --salvia: #3F6F64;
+    --salvia-clara: #DCE8E4;
+    --aviso: #8A2B13;
+    --aviso-fondo: #F8E4DC;
+    --linea: #E4D8C8;
+    --sombra: 0 10px 30px rgba(26,35,50,.08);
+  }
+  * { box-sizing: border-box; }
+  @page { size: A4; margin: 14mm 14mm 16mm 14mm; }
+  body {
+    margin: 0;
+    font-family: "Figtree", "Source Sans 3", "Segoe UI", sans-serif;
+    background: var(--arena);
+    color: var(--tinta);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 28px 20px 64px; }
+  header.hero {
+    background: var(--tinta);
+    color: var(--arena);
+    border-radius: 28px;
+    padding: 36px 32px 32px;
+    box-shadow: var(--sombra);
+  }
+  header.hero p.kicker {
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: #E8B089;
+    margin: 0 0 8px;
+  }
+  h1 { font-family: "Fraunces", "Times New Roman", serif; font-weight: 600; line-height: 1.15; font-size: 2.1rem; margin: 0 0 12px; }
+  .hero-lead { margin: 0; font-size: 1.08rem; opacity: .92; }
+  h2 { font-family: "Fraunces", serif; font-size: 1.55rem; margin: 2.2rem 0 .8rem; }
+  h3 { font-size: 1.05rem; margin: 1.4rem 0 .5rem; }
+  .card {
+    background: var(--papel);
+    border: 1px solid var(--linea);
+    border-radius: 20px;
+    padding: 22px 22px 18px;
+    margin: 16px 0;
+    box-shadow: var(--sombra);
+  }
+  .paso {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 14px;
+    align-items: start;
+    background: var(--papel);
+    border: 1px solid var(--linea);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .num {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--terracota);
+    color: white;
+    font-family: "Fraunces", serif;
+    font-size: 1.4rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .paso h3 { margin: 4px 0 6px; }
+  .paso p { margin: 0 0 8px; }
+  .boton {
+    display: inline-block;
+    background: var(--tinta);
+    color: var(--arena) !important;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 999px;
+    font-weight: 650;
+    margin: 6px 8px 6px 0;
+  }
+  .boton.secundario { background: var(--salvia); }
+  .chip {
+    display: inline-block;
+    background: var(--salvia-clara);
+    color: var(--salvia);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-weight: 650;
+    font-size: .92rem;
+  }
+  .ui {
+    display: inline-block;
+    background: #eee7dc;
+    border: 1px solid #d7ccbe;
+    border-radius: 8px;
+    padding: 1px 8px;
+    font-weight: 650;
+    font-size: .95rem;
+  }
+  .aviso {
+    background: var(--aviso-fondo);
+    border-left: 6px solid var(--terracota);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    color: var(--aviso);
+  }
+  .ok {
+    background: var(--salvia-clara);
+    border-left: 6px solid var(--salvia);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 12px 0;
+  }
+  .phone {
+    width: 260px;
+    margin: 10px auto;
+    background: #111;
+    border-radius: 32px;
+    padding: 14px 12px 20px;
+    color: #1A2332;
+  }
+  .phone-screen {
+    background: #f6f3ee;
+    border-radius: 22px;
+    min-height: 320px;
+    padding: 14px 12px 16px;
+    font-size: 13px;
+  }
+  .phone-bar { text-align: center; color: #fff; font-size: 11px; margin-bottom: 8px; letter-spacing: .08em; }
+  .tabbar {
+    display: flex; justify-content: space-around;
+    background: #fff; border-radius: 14px; padding: 8px 4px; margin-top: 12px;
+    font-size: 10px; font-weight: 700;
+  }
+  .tabbar span.on { color: var(--terracota); }
+  .mock-btn {
+    background: var(--tinta); color: #fff; border-radius: 12px;
+    text-align: center; padding: 10px; margin-top: 10px; font-weight: 700;
+  }
+  .mock-field {
+    background: #fff; border: 1px dashed #c9bbaa; border-radius: 10px;
+    padding: 10px; margin-top: 8px; color: #7a7168; font-style: italic;
+  }
+  .row-phones { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+  ol.fina { padding-left: 22px; }
+  ol.fina li { margin: 8px 0; }
+  footer { margin-top: 40px; font-size: .9rem; color: #5c564e; }
+  a { color: var(--terracota-oscura); }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; background: #efe8dc; padding: 1px 6px; border-radius: 6px; }
+  @media print {
+    body { background: white; }
+    .boton { background: #1A2332 !important; color: #F4EDE3 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    header.hero, .num, .paso, .card, .aviso, .ok, .phone { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="kicker">HUD Salud · Javier Martos</p>
+    <h1>Conecta Apple Salud con tu web en unos minutos</h1>
+    <p class="hero-lead">No hace falta saber programar. Vas a instalar un Atajo con un toque, pegar un token de GitHub y dejar que se ejecute solo todas las noches a las 23:30.</p>
+  </header>
+
+  <div class="ok">
+    <strong>Qué vas a conseguir.</strong> Cada noche, tu iPhone enviará al HUD los entrenamientos (tipo, minutos y kcal), el sueño (horas y fases), los pasos, la energía activa, la frecuencia cardíaca en reposo, la VFC y el peso, si Salud los tiene. Hasta que eso ocurra, la web muestra datos de ejemplo, bien etiquetados.
+  </div>
+
+  <h2>Camino rápido (recomendado)</h2>
+  <p>Haz estos 4 bloques en orden. Cada uno está desglosado en un solo gesto por paso.</p>
+
+  <h2>Bloque A. Crea el token de GitHub (una sola vez)</h2>
+  <p>El Atajo necesita permiso para escribir <em>solo</em> en tu repositorio privado de datos. El token no se guarda en la web ni en el archivo del Atajo: lo escribirás tú al instalarlo.</p>
+  <div class="aviso">
+    <strong>Ojo con el token.</strong> Es como una llave. Cópialo una vez y pégalo solo en el Atajo. No lo envíes por WhatsApp, no lo guardes en Notas, no lo subas al repositorio y no lo pegues en un chat. Si lo pierdes o crees que se ha filtrado, revócalo en GitHub y crea otro.
+  </div>
+
+  <div class="paso"><div class="num">1</div><div>
+    <h3>Abre GitHub en el Safari del iPhone o en el ordenador</h3>
+    <p>Entra en <span class="ui">github.com</span> con tu cuenta <code>javimartosdev</code> (tu cuenta personal, no la de Tribu).</p>
+  </div></div>
+
+  <div class="paso"><div class="num">2</div><div>
+    <h3>Ve a los ajustes de desarrollador</h3>
+    <p>Toca tu foto (arriba a la derecha) → <span class="ui">Settings</span> (Ajustes) → baja del todo hasta <span class="ui">Developer settings</span> (Configuración de desarrollador).</p>
+  </div></div>
+
+  <div class="paso"><div class="num">3</div><div>
+    <h3>Crea un token fino</h3>
+    <p>En el menú de la izquierda: <span class="ui">Personal access tokens</span> → <span class="ui">Fine-grained tokens</span> → botón <span class="ui">Generate new token</span>.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">4</div><div>
+    <h3>Ponle nombre y caducidad</h3>
+    <p>Nombre, por ejemplo: <code>Atajo HUD Salud</code>. Caducidad: 90 días (o la que prefieras). Cuando caduque, creas otro y lo pegas de nuevo en el Atajo.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">5</div><div>
+    <h3>Elige SOLO un repositorio</h3>
+    <p>En <span class="ui">Resource owner</span> deja tu usuario <code>javimartosdev</code>.</p>
+    <p>En <span class="ui">Repository access</span> marca <span class="ui">Only select repositories</span> y elige únicamente <code>hud-salud-datos</code>. No añadas Tribu ni ningún otro repo.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">6</div><div>
+    <h3>Da un solo permiso</h3>
+    <p>Baja a <span class="ui">Repository permissions</span>. En <span class="ui">Contents</span> (Contenido) elige <span class="ui">Read and write</span> (Lectura y escritura). No actives nada más: ni Administration, ni otros repositorios, ni permisos de cuenta.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">7</div><div>
+    <h3>Genera y copia el token</h3>
+    <p>Toca <span class="ui">Generate token</span>. Aparecerá una clave que empieza por <code>github_pat_</code>. Toca el icono de copiar. GitHub solo te la enseña ahora.</p>
+  </div></div>
+
+  <h2>Bloque B. Instala el Atajo con un toque</h2>
+  <div class="card">
+    <p>Hazlo <strong>desde el iPhone</strong>, con Safari. Luego pega el token cuando te lo pregunte.</p>
+    <p><a class="boton" href="atajos/HUD-Salud.shortcut">Instalar el Atajo HUD Salud</a></p>
+    <p style="margin-top:10px">Si este PDF está en el móvil y el botón no abre, entra en la web del HUD y toca <span class="ui">Instalar el Atajo</span>, o abre este enlace:</p>
+    <p><code>https://javimartosdev.github.io/hud-salud/atajos/HUD-Salud.shortcut</code></p>
+  </div>
+
+  <div class="row-phones">
+    <div class="phone">
+      <div class="phone-bar">SAFARI</div>
+      <div class="phone-screen">
+        <div style="font-weight:700;font-size:16px;margin-bottom:8px">HUD Salud</div>
+        <div>Tu panel de salud y rutinas</div>
+        <div class="mock-btn">Instalar el Atajo HUD Salud</div>
+        <p style="margin:10px 0 0;color:#5c564e">Un toque abre la app Atajos e inicia la importación.</p>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="phone-bar">ATAJOS · PREGUNTA</div>
+      <div class="phone-screen">
+        <div style="font-weight:700;font-size:15px">Añadir «HUD Salud»</div>
+        <p>Pega aquí tu token de GitHub (token fino, solo el repo hud-salud-datos). No lo compartas con nadie ni lo guardes en notas.</p>
+        <div class="mock-field">github_pat_… (pegar aquí)</div>
+        <div class="mock-btn">Añadir atajo</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="paso"><div class="num">8</div><div>
+    <h3>Toca el enlace de instalación</h3>
+    <p>Safari puede mostrar un aviso o descargar el archivo. Si se descarga, ábrelo desde la app <span class="ui">Archivos</span> (carpeta Descargas) y toca <code>HUD-Salud.shortcut</code>.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">9</div><div>
+    <h3>Confía en el Atajo si iOS te lo pide</h3>
+    <p>En iOS a veces aparece <span class="ui">No se puede abrir el atajo</span> o un aviso de atajo no fiable. Ve a <span class="ui">Ajustes</span> → <span class="ui">Atajos</span> y activa <span class="ui">Permitir atajos no fiables</span> (o el texto equivalente). Vuelve a tocar el archivo.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">10</div><div>
+    <h3>Pega el token en la pregunta de importación</h3>
+    <p>La app Atajos te hará <strong>una pregunta</strong> al instalar: el recuadro del token. Pégalo ahí y toca <span class="ui">Añadir atajo</span>. No lo escribas en ningún otro sitio.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">11</div><div>
+    <h3>Ejecuta el Atajo una vez a mano</h3>
+    <p>Abre la app <span class="ui">Atajos</span>, entra en la pestaña <span class="ui">Atajos</span> y toca <span class="chip">HUD Salud</span>. La primera vez, iOS pedirá permiso para leer Salud. Acepta: entrenamientos, sueño, pasos, energía activa, frecuencia cardíaca en reposo, variabilidad (VFC) y peso.</p>
+    <p>Si sale bien, verás una notificación: «Los datos de Salud se han enviado a tu HUD.»</p>
+  </div></div>
+
+  <h2>Bloque C. Que se ejecute solo todas las noches</h2>
+  <p>La automatización no viaja dentro del archivo del Atajo: hay que crearla una vez en el iPhone.</p>
+
+  <div class="row-phones">
+    <div class="phone">
+      <div class="phone-bar">ATAJOS</div>
+      <div class="phone-screen">
+        <div class="tabbar">
+          <span>Atajos</span>
+          <span class="on">Automatización</span>
+          <span>Galería</span>
+        </div>
+        <div style="margin-top:16px;font-weight:700">Automatización</div>
+        <div class="mock-btn">+ Nueva automatización</div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="phone-bar">NUEVA AUTOMATIZACIÓN</div>
+      <div class="phone-screen">
+        <div style="font-weight:700">Hora del día</div>
+        <p>23:30 · Todos los días</p>
+        <p><strong>Ejecutar de inmediato</strong></p>
+        <p style="color:#5c564e">No elijas «Preguntar al ejecutar»: si no, te saltará un aviso cada noche.</p>
+        <div class="mock-btn">Añadir acción → HUD Salud</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="paso"><div class="num">12</div><div>
+    <h3>Abre la pestaña Automatización</h3>
+    <p>App <span class="ui">Atajos</span> → pestaña de abajo <span class="ui">Automatización</span> (la del medio, con un reloj o un panel).</p>
+  </div></div>
+
+  <div class="paso"><div class="num">13</div><div>
+    <h3>Crea una automatización personal</h3>
+    <p>Toca el <span class="ui">+</span> de arriba a la derecha o el botón <span class="ui">Nueva automatización</span>. Elige <span class="ui">Hora del día</span>.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">14</div><div>
+    <h3>Pon las 23:30 todos los días</h3>
+    <p>Hora: <strong>23:30</strong>. Recurrencia: <span class="ui">Diariamente</span> (todos los días). Si tu iPhone usa el formato 24 h, verás 23:30; si usa AM/PM, son las 11:30 PM.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">15</div><div>
+    <h3>Elige «Ejecutar de inmediato»</h3>
+    <p>Marca <span class="ui">Ejecutar de inmediato</span> (Run Immediately). <strong>No</strong> marques «Preguntar al ejecutar» ni «Aviso al ejecutarse», si quieres que vaya solo. Confirma con <span class="ui">Siguiente</span> o <span class="ui">Continuar</span>.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">16</div><div>
+    <h3>Añade el Atajo HUD Salud</h3>
+    <p>Toca <span class="ui">Añadir acción</span> (o <span class="ui">Nueva acción vacía</span> y luego busca). Busca <span class="chip">Ejecutar atajo</span> o escribe «HUD Salud» y elige el Atajo <span class="chip">HUD Salud</span>. Toca <span class="ui">OK</span> o <span class="ui">Listo</span>.</p>
+  </div></div>
+
+  <div class="ok">A partir de esa noche, a las 23:30 el iPhone actualizará los datos. La primera vez puede que iOS pida de nuevo confirmación; acéptala. El teléfono debe estar encendido (puede estar bloqueado).</div>
+
+  <h2>Bloque D. Frase de paso de la web (cuando lleguen datos reales)</h2>
+  <div class="paso"><div class="num">17</div><div>
+    <h3>Guarda la misma frase en GitHub Actions y en la web</h3>
+    <p>Los datos reales se publican cifrados en el repo público. Elige una frase de paso larga que solo sepas tú (no es la contraseña de GitHub ni el token).</p>
+    <ol class="fina">
+      <li>En GitHub, abre el repo <code>hud-salud-datos</code> → <span class="ui">Settings</span> → <span class="ui">Secrets and variables</span> → <span class="ui">Actions</span> → <span class="ui">New repository secret</span>.</li>
+      <li>Nombre: <code>CLAVE_SALUD</code>. Valor: tu frase de paso. Toca <span class="ui">Add secret</span>.</li>
+      <li>Crea otro secret llamado <code>TOKEN_PUBLICO</code>: un segundo token fino, esta vez con acceso <strong>solo</strong> al repo público <code>hud-salud</code> y permiso <span class="ui">Contents: Read and write</span>. Este token lo usa la Action para publicar el archivo cifrado, no el Atajo.</li>
+      <li>Cuando la web deje de mostrar «Datos de ejemplo», ábrela y escribe la misma frase de paso. Se queda solo en tu navegador (<code>localStorage</code>), no en el servidor.</li>
+    </ol>
+  </div></div>
+
+  <h2>Si algo falla</h2>
+  <div class="card">
+    <ul>
+      <li><strong>El Atajo pide permiso cada vez.</strong> En la app <span class="ui">Salud</span> → tu foto → <span class="ui">Apps</span> o <span class="ui">Fuentes</span> → <span class="ui">Atajos</span> y activa «Permitir que Atajos lean los datos» de cada tipo.</li>
+      <li><strong>Error 404 o 409 al subir.</strong> El archivo <code>data/salud-crudo.json</code> tiene que existir ya en el repo privado (se crea con el proyecto). Si lo borraste, avísame y lo volvemos a subir.</li>
+      <li><strong>401 o 403.</strong> El token está mal, caducó o no tiene acceso a <code>hud-salud-datos</code>. Revócalo y crea otro (pasos 3 a 7 y 10).</li>
+      <li><strong>No aparecen entrenamientos.</strong> Abre el Atajo, busca la acción <span class="ui">Buscar muestras de Salud</span> de entrenos y comprueba que el tipo sea Entrenamientos (<span class="ui">Workouts</span>). Si en tu iOS el tipo tiene otro nombre, elígelo en el menú.</li>
+      <li><strong>La web sigue en ejemplo.</strong> Es normal hasta que el Atajo corra bien y la Action publique. Recarga forzada en el navegador (en iPhone, cierra la pestaña y ábrela de nuevo).</li>
+    </ul>
+  </div>
+
+  <h2>Camino alternativo: crear el Atajo a mano</h2>
+  <p>Solo si no puedes instalar el archivo. En la app <span class="ui">Atajos</span> → pestaña <span class="ui">Atajos</span> → <span class="ui">+</span> → <span class="ui">Nueva atajo</span>. Añade, de una en una, estas acciones (los nombres son los de la app en español de España):</p>
+  <ol class="fina">
+    <li><span class="ui">Texto</span> — aquí no pongas el token a la vista; mejor instala el archivo firmado, que lo pide al importar.</li>
+    <li><span class="ui">Buscar muestras de Salud</span> — Tipo: Pasos. Fecha de inicio: en los últimos 30 días. Repite la acción para Sueño, Energía activa (Active Calories), Frecuencia cardíaca en reposo, Variabilidad de la frecuencia cardíaca (SDNN), Peso y Entrenamientos.</li>
+    <li>Para cada lista: <span class="ui">Repetir con cada</span> → <span class="ui">Obtener detalles de la muestra de Salud</span> (fecha de inicio, valor, y en sueño también tipo, fin y duración).</li>
+    <li>Monta un <span class="ui">Diccionario</span> con la estructura de <code>salud-crudo.json</code> (está explicada en FORMATO.md).</li>
+    <li><span class="ui">Codificar</span> (Base64) el diccionario.</li>
+    <li><span class="ui">Obtener contenido de URL</span> con método GET a <code>https://api.github.com/repos/javimartosdev/hud-salud-datos/contents/data/salud-crudo.json</code>, cabecera <code>Authorization: Bearer TU_TOKEN</code> y <code>Accept: application/vnd.github+json</code>. Saca el valor <code>sha</code>.</li>
+    <li>Otro <span class="ui">Obtener contenido de URL</span> con método PUT, cuerpo JSON <code>message</code>, <code>content</code> (el Base64) y <code>sha</code>.</li>
+    <li><span class="ui">Mostrar notificación</span> si ha ido bien.</li>
+  </ol>
+  <p>Luego crea la automatización de las 23:30 igual que en el bloque C. Este camino es largo: el archivo de un toque te ahorra todo esto.</p>
+
+  <footer>
+    <p>Guía de HUD Salud. Proyecto personal de Javier Martos. Los datos reales viajan al repositorio privado y se publican cifrados en GitHub Pages. Esta guía no sustituye el consejo de un fisioterapeuta: si hay un pinchazo fuerte o que se irradia, para y consúltalo.</p>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# No publicar: material de trabajo y notas personales
+material/
+ENCARGO.md
+claude-build.log
+pruebas/tmp/
+RESUMEN.md
