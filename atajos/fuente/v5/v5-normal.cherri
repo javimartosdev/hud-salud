@@ -324,7 +324,7 @@ nothing()
     "WFContentItemSortProperty": "Start Date",
     "WFContentItemSortOrder": "Latest First",
     "WFContentItemLimitEnabled": true,
-    "WFContentItemLimitNumber": 300,
+    "WFContentItemLimitNumber": 400,
     "WFContentItemFilter": {
         "Value": {
             "WFActionParameterFilterPrefix": 1,
@@ -333,7 +333,7 @@ nothing()
                 {"Bounded": true, "Operator": 4, "Property": "Type", "Removable": false,
                  "Values": {"Enumeration": {"Value": "Exercise Minutes", "WFSerializationType": "WFStringSubstitutableState"}}},
                 {"Bounded": true, "Operator": 1001, "Property": "Start Date", "Removable": false,
-                 "Values": {"Number": "7", "Unit": 16}}
+                 "Values": {"Number": "14", "Unit": 16}}
             ]
         },
         "WFSerializationType": "WFContentPredicateTableTemplate"
@@ -359,6 +359,90 @@ if n_entrenos0 > 0 {
         })
         const item_entrenos0 = text("@@ITEM_entrenos0@@")
         @entrenos += item_entrenos0
+    }
+}
+nothing()
+@entrenos1Muestras = rawAction("is.workflow.actions.filter.health.quantity", {
+    "WFContentItemSortProperty": "Start Date",
+    "WFContentItemSortOrder": "Latest First",
+    "WFContentItemLimitEnabled": true,
+    "WFContentItemLimitNumber": 400,
+    "WFContentItemFilter": {
+        "Value": {
+            "WFActionParameterFilterPrefix": 1,
+            "WFContentPredicateBoundedDate": false,
+            "WFActionParameterFilterTemplates": [
+                {"Bounded": true, "Operator": 4, "Property": "Type", "Removable": false,
+                 "Values": {"Enumeration": {"Value": "Apple Exercise Time", "WFSerializationType": "WFStringSubstitutableState"}}},
+                {"Bounded": true, "Operator": 1001, "Property": "Start Date", "Removable": false,
+                 "Values": {"Number": "14", "Unit": 16}}
+            ]
+        },
+        "WFSerializationType": "WFContentPredicateTableTemplate"
+    }
+})
+const n_entrenos1 = count(@entrenos1Muestras)
+if n_entrenos1 > 0 {
+    @hayDatos = text("si")
+    for item in @entrenos1Muestras {
+        const entrenos1_inicio = rawAction("is.workflow.actions.properties.health.quantity", {
+            "WFContentItemPropertyName": "Start Date",
+            "WFInput": "${@item}"
+        })
+        const entrenos1_inicioT = formatTimestamp("{entrenos1_inicio}", "ISO 8601", "Medium")
+        const entrenos1_fin = rawAction("is.workflow.actions.properties.health.quantity", {
+            "WFContentItemPropertyName": "End Date",
+            "WFInput": "${@item}"
+        })
+        const entrenos1_finT = formatTimestamp("{entrenos1_fin}", "ISO 8601", "Medium")
+        const entrenos1_valor = rawAction("is.workflow.actions.properties.health.quantity", {
+            "WFContentItemPropertyName": "Value",
+            "WFInput": "${@item}"
+        })
+        const item_entrenos1 = text("@@ITEM_entrenos1@@")
+        @entrenos += item_entrenos1
+    }
+}
+nothing()
+@entrenos2Muestras = rawAction("is.workflow.actions.filter.health.quantity", {
+    "WFContentItemSortProperty": "Start Date",
+    "WFContentItemSortOrder": "Latest First",
+    "WFContentItemLimitEnabled": true,
+    "WFContentItemLimitNumber": 400,
+    "WFContentItemFilter": {
+        "Value": {
+            "WFActionParameterFilterPrefix": 1,
+            "WFContentPredicateBoundedDate": false,
+            "WFActionParameterFilterTemplates": [
+                {"Bounded": true, "Operator": 4, "Property": "Type", "Removable": false,
+                 "Values": {"Enumeration": {"Value": "Exercise Time", "WFSerializationType": "WFStringSubstitutableState"}}},
+                {"Bounded": true, "Operator": 1001, "Property": "Start Date", "Removable": false,
+                 "Values": {"Number": "14", "Unit": 16}}
+            ]
+        },
+        "WFSerializationType": "WFContentPredicateTableTemplate"
+    }
+})
+const n_entrenos2 = count(@entrenos2Muestras)
+if n_entrenos2 > 0 {
+    @hayDatos = text("si")
+    for item in @entrenos2Muestras {
+        const entrenos2_inicio = rawAction("is.workflow.actions.properties.health.quantity", {
+            "WFContentItemPropertyName": "Start Date",
+            "WFInput": "${@item}"
+        })
+        const entrenos2_inicioT = formatTimestamp("{entrenos2_inicio}", "ISO 8601", "Medium")
+        const entrenos2_fin = rawAction("is.workflow.actions.properties.health.quantity", {
+            "WFContentItemPropertyName": "End Date",
+            "WFInput": "${@item}"
+        })
+        const entrenos2_finT = formatTimestamp("{entrenos2_fin}", "ISO 8601", "Medium")
+        const entrenos2_valor = rawAction("is.workflow.actions.properties.health.quantity", {
+            "WFContentItemPropertyName": "Value",
+            "WFInput": "${@item}"
+        })
+        const item_entrenos2 = text("@@ITEM_entrenos2@@")
+        @entrenos += item_entrenos2
     }
 }
 @entrenosJ = joinText(@entrenos, ",")
@@ -404,7 +488,7 @@ if @hayDatos == "si" {
     if hayContenido > 0 {
         alert("Subido OK.
 GitHub ha guardado data/salud-crudo.json ({actualizado}).
-Muestras: pasos {n_pasos0}, energía {n_energiaActiva0}, sueño {n_sueno0}, FC reposo {n_frecuenciaCardiacaReposo0}, VFC {n_vfc0}+{n_vfc1}, peso {n_peso0}, ejercicio {n_entrenos0}.", "HUD Salud")
+Muestras: pasos {n_pasos0}, energía {n_energiaActiva0}, sueño {n_sueno0}, FC reposo {n_frecuenciaCardiacaReposo0}, VFC {n_vfc0}+{n_vfc1}, peso {n_peso0}, ejercicio {n_entrenos0}+{n_entrenos1}+{n_entrenos2}.", "HUD Salud")
     } else {
         alert("No se ha podido subir a GitHub.
 Respuesta de GitHub (primeros 300 caracteres):

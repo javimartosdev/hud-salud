@@ -34,7 +34,7 @@ METRICAS=[
  ('frecuenciaCardiacaReposo',['Resting Heart Rate'],30,60,['inicio','valor'],{}),
  ('vfc',['Heart Rate Variability','Heart Rate Variability SDNN'],14,100,['inicio','valor'],{}),
  ('peso',['Weight'],365,30,['inicio','valor'],{}),
- ('entrenos',['Exercise Minutes'],7,300,['inicio','fin','valor'],{'valor':'minutos'}),
+ ('entrenos',['Exercise Minutes','Apple Exercise Time','Exercise Time'],14,400,['inicio','fin','valor'],{'valor':'minutos'}),
 ]
 def filtro(m,i,tipo,dias,limite):
     return '''nothing()
@@ -76,7 +76,7 @@ def bloque(m,tipos,dias,limite,props,claves,pl):
     return s
 def subida(prueba):
     RES=RESUMEN if not prueba else ''
-    ok='PRUEBA OK.\nEl PUT funciona: GitHub ha guardado el JSON mínimo con la fecha {actualizado}.\nAhora instala el atajo normal.' if prueba else 'Subido OK.\nGitHub ha guardado data/salud-crudo.json ({actualizado}).\nMuestras: pasos {n_pasos0}, energía {n_energiaActiva0}, sueño {n_sueno0}, FC reposo {n_frecuenciaCardiacaReposo0}, VFC {n_vfc0}+{n_vfc1}, peso {n_peso0}, ejercicio {n_entrenos0}.'
+    ok='PRUEBA OK.\nEl PUT funciona: GitHub ha guardado el JSON mínimo con la fecha {actualizado}.\nAhora instala el atajo normal.' if prueba else 'Subido OK.\nGitHub ha guardado data/salud-crudo.json ({actualizado}).\nMuestras: pasos {n_pasos0}, energía {n_energiaActiva0}, sueño {n_sueno0}, FC reposo {n_frecuenciaCardiacaReposo0}, VFC {n_vfc0}+{n_vfc1}, peso {n_peso0}, ejercicio {n_entrenos0}+{n_entrenos1}+{n_entrenos2}.'
     aviso=''
     if prueba:
         aviso='''    if lenSha > 0 {
