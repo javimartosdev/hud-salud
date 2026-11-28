@@ -1,9 +1,14 @@
-# Atajo firmado (instalación con un toque)
+# Atajos HUD Salud
 
-En esta carpeta está **`HUD-Salud.shortcut`**, firmado para que se pueda importar en el iPhone. El token **no** va dentro del archivo: al instalarlo, Atajos hace una pregunta de importación y Javier pega ahí su token fino (solo el repo `hud-salud-datos`).
+Los `.shortcut` están firmados (RoutineHub). **No llevan token**: el token se pega a mano en la primera acción de Texto, en el editor de Atajos, debajo del comentario «Pega aquí tu token».
 
-- Instálalo desde la web, en la pestaña Salud, con el botón **«Instalar el Atajo (un toque)»**, o abre `HUD-Salud.shortcut` en el iPhone.
-- Guía fácil: [guia-atajo.html](../guia-atajo.html) y [guia-atajo.pdf](../guia-atajo.pdf). También [ATAJO-IOS.md](../ATAJO-IOS.md).
-- La automatización de las 23:30 hay que crearla a mano en la pestaña Automatización (está explicada en la guía).
+| Archivo | Qué es |
+| --- | --- |
+| `HUD-Salud.shortcut` | Versión que funciona hoy (v4.4). Es la del botón de la web. |
+| `HUD-Salud-v44.shortcut`, `HUD-Salud-v44-prueba.shortcut` | Copia de seguridad de la v4.4 (normal y prueba). |
+| `HUD-Salud-v5.shortcut`, `HUD-Salud-v5-prueba.shortcut` | v5: fechas con hora, más días, VFC, peso, ejercicio y fuente (iPhone/Watch). Pasará a `HUD-Salud.shortcut` cuando se valide en el iPhone. |
+| `HUD-Salud-prueba.shortcut` | Prueba de la v4.4: sube un JSON mínimo, sin leer Salud. |
+| `HUD-Salud-diag.shortcut`, `HUD-Salud-paso*.shortcut` | Atajos de diagnóstico de la depuración (se pueden borrar). |
 
-No abras ni subas un Atajo que lleve un token escrito dentro. Si alguna vez se rehace el archivo, comprueba que la pregunta de importación sigue vacía.
+Código fuente (Cherri + script de parcheo + plantillas): `fuente/`. Se compila con Cherri, se parchea (`parchear*.py`) y se firma.
+Importante: no uses acciones de número, diccionarios anidados con listas vacías, `==` con números ni `setvalueforkey`: hacen que Atajos se cierre al instalar.

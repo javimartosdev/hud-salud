@@ -1,0 +1,82 @@
+#define name HUD Salud
+#define color teal
+#define glyph heart
+
+#include 'actions/network'
+#include 'actions/calendar'
+#include 'actions/text'
+#include 'actions/documents'
+#include 'actions/crypto'
+#include 'actions/web'
+
+comment('Pega aquí tu token')
+@tokenTexto = text("")
+@tokenTexto = trimWhitespace(@tokenTexto)
+if @tokenTexto == "" {
+    alert("Falta el token.\nAbre el Atajo en el editor y pega tu token de GitHub en la primera acción de Texto (la de debajo del comentario «Pega aquí tu token»).", "HUD Salud")
+    stop()
+}
+
+const ahora = currentDate()
+const actualizado = formatTimestamp("{ahora}", "ISO 8601", "Medium")
+@hayDatos = text("")
+@hayDatos = text("si")
+if @hayDatos == "si" {
+    @json = text("@@JSON@@")
+    @contenidoBase64 = rawAction("is.workflow.actions.base64encode", {
+        "WFEncodeMode": "Encode",
+        "WFBase64LineBreakMode": "None",
+        "WFInput": "${@json}"
+    })
+    nothing()
+    @actual = downloadURL("https://api.github.com/repos/javimartosdev/hud-salud-datos/contents/data/salud-crudo.json", {
+        "Authorization": "Bearer {@tokenTexto}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "HUD-Salud"
+    })
+    @actualTxt = text("{@actual}")
+    @actualCorta = replaceText('(?s)^(.{0,300}).*$', "$1", @actualTxt, true, true)
+    @actualDict = getDictionary(@actual)
+    @sha = getValue(@actualDict, "sha")
+    const nSha = count(@sha)
+    const lenSha = count(@sha, "Characters")
+    if lenSha > 0 {
+        alert("GET OK.\nSha encontrado: SI (longitud {lenSha}).", "HUD Salud")
+    } else {
+        alert("GET sin sha.\nSha encontrado: NO.\nRespuesta del GET: {@actualCorta}", "HUD Salud")
+    }
+    nothing()
+    @respuestaPut = jsonRequest("https://api.github.com/repos/javimartosdev/hud-salud-datos/contents/data/salud-crudo.json", "PUT", {
+        "message": "Actualizar salud {actualizado}",
+        "content": "{@contenidoBase64}",
+        "sha": "{@sha}",
+        "branch": "main"
+    }, {
+        "Authorization": "Bearer {@tokenTexto}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "HUD-Salud",
+        "Content-Type": "application/json"
+    })
+    @respuestaTxt = text("{@respuestaPut}")
+    @respuestaCorta = replaceText('(?s)^(.{0,300}).*$', "$1", @respuestaTxt, true, true)
+    @respuestaDict = getDictionary(@respuestaPut)
+    @objContenido = getValue(@respuestaDict, "content")
+    const hayContenido = count(@objContenido)
+    if hayContenido > 0 {
+        alert("PRUEBA OK.
+El PUT funciona: GitHub ha guardado el JSON mínimo con la fecha {actualizado}.
+Ahora instala el atajo normal.", "HUD Salud")
+    } else {
+        alert("No se ha podido subir a GitHub.
+Respuesta de GitHub (primeros 300 caracteres):
+{@respuestaCorta}
+
+401: token mal o caducado. 403/404: sin acceso a hud-salud-datos o falta Contents: Read and write. 409: sha desfasado. 422: content o sha no válidos.", "HUD Salud")
+    }
+}
+if @hayDatos == "" {
+    alert("No se ha subido nada.
+Apple Salud no ha devuelto ningún dato (iPhone bloqueado o sin permiso de lectura). Lo que había en GitHub no se ha tocado.", "HUD Salud")
+}
