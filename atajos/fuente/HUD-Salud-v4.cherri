@@ -18,15 +18,23 @@
    - Cambios frente a v3: Base64 con «Saltos de línea: Ninguno» de verdad,
      listas como arrays reales (no como texto), PUT sin sha si el archivo no existe. */
 
-#question token "Pega aquí tu token de GitHub (token fino, solo el repo hud-salud-datos). No lo compartas con nadie ni lo guardes en notas." ""
+
+
+
+comment('Pega aquí tu token')
+@tokenTexto = text("")
+@tokenTexto = trimWhitespace(@tokenTexto)
+
+/* Guardia: sin token no se hace nada. */
+if @tokenTexto == "" {
+    alert("Falta el token.\nAbre el Atajo en el editor y pega tu token de GitHub en la primera acción de Texto (la de debajo del comentario «Pega aquí tu token»).", "HUD Salud")
+    stop()
+}
 
 // Pon true para la prueba del PUT; false para el uso normal.
 const modoPrueba = false
 
-comment('HUD Salud v4: lee Apple Salud y sube el JSON al repo privado. Si una métrica no tiene muestras, queda vacía y el Atajo sigue. Si no hay ningún dato, no sube nada y avisa. El token se pide al instalar.')
-
-@tokenTexto = text(token)
-@tokenTexto = trimWhitespace(@tokenTexto)
+comment('HUD Salud v4: lee Apple Salud y sube el JSON al repo privado. Si una métrica no tiene muestras, queda vacía y el Atajo sigue. Si no hay ningún dato, no sube nada y avisa. El token se pega a mano en la primera acción de Texto.')
 
 const ahora = currentDate()
 const actualizado = formatTimestamp("{ahora}", "ISO 8601", "Medium")

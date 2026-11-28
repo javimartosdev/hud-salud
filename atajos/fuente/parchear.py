@@ -46,14 +46,6 @@ for a in acts:
     if a['WFWorkflowActionIdentifier']=='is.workflow.actions.number':
         v=a['WFWorkflowActionParameters']['WFNumberActionNumber']
         a['WFWorkflowActionParameters']['WFNumberActionNumber']=int(v)
-g=[i for i,a in enumerate(acts) if a['WFWorkflowActionIdentifier']=='is.workflow.actions.gettext'][0]
-ids=[a['WFWorkflowActionIdentifier'].split('actions.')[-1] for a in acts[g:g+4]]
-assert ids==['gettext','setvariable','text.trimwhitespace','setvariable'],ids
-bloque=acts[g:g+4]
-p['WFWorkflowActions']=bloque+acts[:g]+acts[g+4:]
-qs=p['WFWorkflowImportQuestions']
-assert len(qs)==1 and qs[0]['ParameterKey']=='WFTextActionText'
-qs[0]['ActionIndex']=0
-assert p['WFWorkflowActions'][0]['WFWorkflowActionIdentifier']=='is.workflow.actions.gettext'
+p['WFWorkflowImportQuestions']=[]  # sin preguntas de importación: el token se pega a mano en el editor
 plistlib.dump(p,open(dst,'wb'),fmt=plistlib.FMT_BINARY)
 print('ok',len(p['WFWorkflowActions']),'acciones')
