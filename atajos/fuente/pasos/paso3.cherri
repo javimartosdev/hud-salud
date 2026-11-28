@@ -1,0 +1,80 @@
+#define name HUD Salud
+#define color teal
+#define glyph heart
+
+#include 'actions/network'
+#include 'actions/calendar'
+#include 'actions/text'
+#include 'actions/documents'
+#include 'actions/crypto'
+#include 'actions/web'
+
+comment('Pega aquí tu token')
+@tokenTexto = text("")
+@tokenTexto = trimWhitespace(@tokenTexto)
+if @tokenTexto == "" {
+    alert("Falta el token.\nPégalo en la primera acción de Texto.", "HUD Salud")
+    stop()
+}
+
+const ahora = currentDate()
+const actualizado = formatTimestamp("{ahora}", "ISO 8601", "Medium")
+const modoPrueba = true
+@hayDatos = 0
+@datos = {
+    "version": 2,
+    "origen": "atajo-ios",
+    "prueba": true,
+    "actualizado": "{actualizado}",
+    "muestras": {
+        "entrenos": [],
+        "pasos": [],
+        "peso": []
+    }
+}
+if modoPrueba == true {
+    @hayDatos = 1
+} else {
+    @hayDatos = 2
+}
+if @hayDatos == 0 {
+    alert("hayDatos 0", "HUD Salud")
+}
+
+@pasos: array
+@pasos += {
+    "inicio": "{actualizado}",
+    "valor": "1"
+}
+@muestras = {
+    "entrenos": [],
+    "pasos": [],
+    "peso": []
+}
+@muestras = rawAction("is.workflow.actions.setvalueforkey", {
+    "WFDictionary": "${@muestras}",
+    "WFDictionaryKey": "pasos",
+    "WFDictionaryValue": "${@pasos}"
+})
+@datos = rawAction("is.workflow.actions.setvalueforkey", {
+    "WFDictionary": "${@datos}",
+    "WFDictionaryKey": "muestras",
+    "WFDictionaryValue": "${@muestras}"
+})
+
+@contenidoBase64 = rawAction("is.workflow.actions.base64encode", {
+    "WFEncodeMode": "Encode",
+    "WFBase64LineBreakMode": "None",
+    "WFInput": "${@datos}"
+})
+nothing()
+@actual = downloadURL("https://api.github.com/repos/javimartosdev/hud-salud-datos/contents/data/salud-crudo.json", {
+    "Authorization": "Bearer {@tokenTexto}",
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "HUD-Salud"
+})
+@actualDict = getDictionary(@actual)
+@sha = @actualDict['sha']
+const nSha = count(@sha)
+alert("PASO 3 OK. Base64 hecho y GET hecho. Caracteres del sha: {nSha}", "HUD Salud")
