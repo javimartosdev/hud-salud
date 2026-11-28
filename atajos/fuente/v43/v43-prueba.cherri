@@ -1,0 +1,65 @@
+#define name HUD Salud
+#define color teal
+#define glyph heart
+
+#include 'actions/network'
+#include 'actions/calendar'
+#include 'actions/text'
+#include 'actions/documents'
+#include 'actions/crypto'
+#include 'actions/web'
+
+comment('Pega aquí tu token')
+@tokenTexto = text("")
+@tokenTexto = trimWhitespace(@tokenTexto)
+if @tokenTexto == "" {
+    alert("Falta el token.\nAbre el Atajo en el editor y pega tu token de GitHub en la primera acción de Texto (la de debajo del comentario «Pega aquí tu token»).", "HUD Salud")
+    stop()
+}
+
+const ahora = currentDate()
+const actualizado = formatTimestamp("{ahora}", "ISO 8601", "Medium")
+@hayDatos = text("")
+@hayDatos = text("si")
+if @hayDatos == "si" {
+    @json = text("@@JSON@@")
+    @contenidoBase64 = rawAction("is.workflow.actions.base64encode", {
+        "WFEncodeMode": "Encode",
+        "WFBase64LineBreakMode": "None",
+        "WFInput": "${@json}"
+    })
+    nothing()
+    @actual = downloadURL("https://api.github.com/repos/javimartosdev/hud-salud-datos/contents/data/salud-crudo.json", {
+        "Authorization": "Bearer {@tokenTexto}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "HUD-Salud"
+    })
+    @actualDict = getDictionary(@actual)
+    @sha = @actualDict['sha']
+    @respuestaPut = jsonRequest("https://api.github.com/repos/javimartosdev/hud-salud-datos/contents/data/salud-crudo.json", "PUT", {
+        "message": "Actualizar salud {actualizado}",
+        "content": "{@contenidoBase64}",
+        "sha": "{@sha}",
+        "branch": "main"
+    }, {
+        "Authorization": "Bearer {@tokenTexto}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "HUD-Salud",
+        "Content-Type": "application/json"
+    })
+    @respuestaDict = getDictionary(@respuestaPut)
+    @objContenido = @respuestaDict['content']
+    @mensajeGH = @respuestaDict['message']
+    @estadoGH = @respuestaDict['status']
+    const hayContenido = count(@objContenido)
+    if hayContenido > 0 {
+        alert("PRUEBA OK.\nEl PUT funciona: GitHub ha guardado el JSON mínimo con la fecha {actualizado}.\nAhora instala el atajo normal.", "HUD Salud")
+    } else {
+        alert("No se ha podido subir a GitHub.\nEstado: {@estadoGH}\nMensaje: {@mensajeGH}\n\n401: token mal o caducado. 403/404: el token no tiene acceso a hud-salud-datos o le falta Contents: Read and write. 409: sha desfasado, vuelve a ejecutarlo. 422: content o sha no válidos.", "HUD Salud")
+    }
+}
+if @hayDatos == "" {
+    alert("No se ha subido nada.\nApple Salud no ha devuelto ningún dato (iPhone bloqueado o sin permiso de lectura). Lo que había en GitHub no se ha tocado.", "HUD Salud")
+}

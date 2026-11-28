@@ -1,0 +1,26 @@
+#define name HUD Salud
+#define color teal
+#define glyph heart
+
+#include 'actions/network'
+#include 'actions/calendar'
+#include 'actions/text'
+#include 'actions/documents'
+#include 'actions/crypto'
+#include 'actions/web'
+
+comment('Pega aquí tu token')
+@tokenTexto = text("")
+@tokenTexto = trimWhitespace(@tokenTexto)
+if @tokenTexto == "" {
+    alert("Falta el token.\nPégalo en la primera acción de Texto.", "HUD Salud")
+    stop()
+}
+@hayDatos = text("a")
+const n = count(@hayDatos)
+if n == 1 {
+    alert("n es 1", "HUD Salud")
+} else {
+    alert("n no es 1", "HUD Salud")
+}
+alert("PASO 2e OK (solo comparación == con número e if/else)", "HUD Salud")
