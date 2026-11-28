@@ -62,7 +62,15 @@ def bloque(m,tipo,props):
     s+='        const item_%s = text("@@ITEM_%s@@")\n        @%s += item_%s\n    }\n    @%sJ = joinText(@%s, ",")\n}\n\n'%(m,m,m,m,m,m)
     return s
 def subida(prueba):
-    ok='PRUEBA OK.\\nEl PUT funciona: GitHub ha guardado el JSON mínimo con la fecha {actualizado}.\\nAhora instala el atajo normal.' if prueba else 'Subido OK.\\nGitHub ha guardado data/salud-crudo.json ({actualizado}).'
+    ok='PRUEBA OK.\nEl PUT funciona: GitHub ha guardado el JSON mínimo con la fecha {actualizado}.\nAhora instala el atajo normal.' if prueba else 'Subido OK.\nGitHub ha guardado data/salud-crudo.json ({actualizado}).'
+    aviso=''
+    if prueba:
+        aviso='''    if lenSha > 0 {
+        alert("GET OK.\\nSha encontrado: SI (longitud {lenSha}).", "HUD Salud")
+    } else {
+        alert("GET sin sha.\\nSha encontrado: NO.\\nRespuesta del GET: {@actualCorta}", "HUD Salud")
+    }
+'''
     return '''if @hayDatos == "si" {
     @json = text("@@JSON@@")
     @contenidoBase64 = rawAction("is.workflow.actions.base64encode", {
@@ -77,8 +85,13 @@ def subida(prueba):
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "HUD-Salud"
     })
+    @actualTxt = text("{@actual}")
+    @actualCorta = replaceText('(?s)^(.{0,300}).*$', "$1", @actualTxt, true, true)
     @actualDict = getDictionary(@actual)
-    @sha = @actualDict['sha']
+    @sha = getValue(@actualDict, "sha")
+    const nSha = count(@sha)
+    const lenSha = count(@sha, "Characters")
+%s    nothing()
     @respuestaPut = jsonRequest("https://api.github.com/repos/javimartosdev/hud-salud-datos/contents/data/salud-crudo.json", "PUT", {
         "message": "Actualizar salud {actualizado}",
         "content": "{@contenidoBase64}",
@@ -91,21 +104,21 @@ def subida(prueba):
         "User-Agent": "HUD-Salud",
         "Content-Type": "application/json"
     })
+    @respuestaTxt = text("{@respuestaPut}")
+    @respuestaCorta = replaceText('(?s)^(.{0,300}).*$', "$1", @respuestaTxt, true, true)
     @respuestaDict = getDictionary(@respuestaPut)
-    @objContenido = @respuestaDict['content']
-    @mensajeGH = @respuestaDict['message']
-    @estadoGH = @respuestaDict['status']
+    @objContenido = getValue(@respuestaDict, "content")
     const hayContenido = count(@objContenido)
     if hayContenido > 0 {
         alert("%s", "HUD Salud")
     } else {
-        alert("No se ha podido subir a GitHub.\\nEstado: {@estadoGH}\\nMensaje: {@mensajeGH}\\n\\n401: token mal o caducado. 403/404: el token no tiene acceso a hud-salud-datos o le falta Contents: Read and write. 409: sha desfasado, vuelve a ejecutarlo. 422: content o sha no válidos.", "HUD Salud")
+        alert("No se ha podido subir a GitHub.\nRespuesta de GitHub (primeros 300 caracteres):\n{@respuestaCorta}\n\n401: token mal o caducado. 403/404: sin acceso a hud-salud-datos o falta Contents: Read and write. 409: sha desfasado. 422: content o sha no válidos.", "HUD Salud")
     }
 }
 if @hayDatos == "" {
-    alert("No se ha subido nada.\\nApple Salud no ha devuelto ningún dato (iPhone bloqueado o sin permiso de lectura). Lo que había en GitHub no se ha tocado.", "HUD Salud")
+    alert("No se ha subido nada.\nApple Salud no ha devuelto ningún dato (iPhone bloqueado o sin permiso de lectura). Lo que había en GitHub no se ha tocado.", "HUD Salud")
 }
-'''%ok
+'''%(aviso,ok)
 def gen(prueba):
     s=HEAD
     pl={}
