@@ -40,5 +40,20 @@ for a in p['WFWorkflowActions']:
         a['WFWorkflowActionIdentifier']='is.workflow.actions.base64encode'
     else:
         raise SystemExit('rawaction desconocida: %s'%list(prm))
+# --- arreglos v4.1: pregunta de importación en la acción 0 y números como enteros ---
+acts=p['WFWorkflowActions']
+for a in acts:
+    if a['WFWorkflowActionIdentifier']=='is.workflow.actions.number':
+        v=a['WFWorkflowActionParameters']['WFNumberActionNumber']
+        a['WFWorkflowActionParameters']['WFNumberActionNumber']=int(v)
+g=[i for i,a in enumerate(acts) if a['WFWorkflowActionIdentifier']=='is.workflow.actions.gettext'][0]
+ids=[a['WFWorkflowActionIdentifier'].split('actions.')[-1] for a in acts[g:g+4]]
+assert ids==['gettext','setvariable','text.trimwhitespace','setvariable'],ids
+bloque=acts[g:g+4]
+p['WFWorkflowActions']=bloque+acts[:g]+acts[g+4:]
+qs=p['WFWorkflowImportQuestions']
+assert len(qs)==1 and qs[0]['ParameterKey']=='WFTextActionText'
+qs[0]['ActionIndex']=0
+assert p['WFWorkflowActions'][0]['WFWorkflowActionIdentifier']=='is.workflow.actions.gettext'
 plistlib.dump(p,open(dst,'wb'),fmt=plistlib.FMT_BINARY)
 print('ok',len(p['WFWorkflowActions']),'acciones')
